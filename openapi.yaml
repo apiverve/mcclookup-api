@@ -1,0 +1,123 @@
+openapi: 3.0.4
+info:
+  title: MCC Code Lookup
+  description: >-
+    MCC Code Lookup turns a merchant category code (MCC) into its description,
+    or finds the codes for a kind of business by keyword such as restaurant, gas
+    station or uber. Codes inside the airline, car rental and hotel ranges come
+    back with their range group. Paid plans add a broad category, IRS
+    reportability with the exemption when there is one, a travel and
+    entertainment (T&E) flag and batches of up to 50 codes.
+  termsOfService: https://apiverve.com/terms/
+  contact:
+    name: APIVerve Support
+    email: hello@apiverve.com
+    url: https://apiverve.com/contact
+  version: 1.0.0
+externalDocs:
+  description: Learn more about APIVerve
+  url: https://docs.apiverve.com?utm_source=openapi
+servers:
+  - url: https://api.apiverve.com/
+paths:
+  /v1/mcclookup:
+    get:
+      summary: MCC Code Lookup
+      description: >-
+        Look up merchant category codes (comma-separated for a batch), search
+        them by keyword, or browse a category
+      operationId: mcclookup
+      parameters:
+        - name: code
+          in: query
+          schema:
+            type: string
+          required: false
+          description: >-
+            One MCC, or several separated by commas (up to 5 on Free, 50 on paid
+            plans). A range such as 3000-3299 returns the range group
+          example: '5812'
+        - name: search
+          in: query
+          schema:
+            type: string
+          required: false
+          description: >-
+            Keywords to search code descriptions and categories. Everyday words
+            work too, such as coffee, gas station, uber or atm
+          example: restaurant
+        - name: category
+          in: query
+          schema:
+            type: string
+          required: false
+          description: >-
+            Only return codes in this broad category, alone to browse it or with
+            search to narrow it: agricultural, contractors, airlines,
+            car_rental, lodging, travel, transportation, utilities_telecom,
+            wholesale, retail, grocery, automotive, clothing, restaurants,
+            direct_marketing, financial, gambling, personal_services,
+            business_services, repair, entertainment, healthcare, professional,
+            education, organizations or government
+          example: restaurants
+        - name: limit
+          in: query
+          schema:
+            type: integer
+          required: false
+          description: Maximum search or category results (1-25); free plans get up to 5
+          example: 10
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    description: status
+                  error:
+                    type: string
+                    description: error
+                  data:
+                    type: object
+                    description: data
+              example:
+                status: ok
+                error: null
+                data:
+                  count: 1
+                  results:
+                    - code: '5812'
+                      description: Eating Places, Restaurants
+                      rangeGroup: null
+                      networkSpecific: null
+                      irsListed: true
+                      category: restaurants
+                      categoryName: Restaurants and Bars
+                      irsReportable: false
+                      reportingException:
+                        regulation: Treas. Reg. §1.6041-3(c)
+                        reason: >-
+                          Payments for merchandise, telegrams, telephone,
+                          freight, storage and similar charges are not
+                          reportable.
+                      travelAndEntertainment: true
+                      travelAndEntertainmentType: meals
+                  notFound: []
+        '401':
+          description: Your request was not authorized, or your API Key was invalid
+        '404':
+          description: Requested resource was not found
+        '500':
+          description: A server error has occurred, try again later
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: x-api-key
+      in: header
+security:
+  - api_key: []
